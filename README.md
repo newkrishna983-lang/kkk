@@ -1,19 +1,9 @@
 <p align="center">
-  <img src="https://files.catbox.moe/fh731v.jpg" alt="DEV-TXT-LEECH">
+  <img src="https://i.ibb.co/v6Vr7HCt/1000003297.png" alt="ITsGOLU">
 </p>
 <h1 align="center">
-  <a href="https://github.com/Dev-Thanos/DEV-TXT-LEECH">DEV-TXT-LEECH 👨‍💻</a>
+  <a href="https://github.com/ITsGOLU-OFFICIAL/ITsGOLU_UPLOADER_FAST-V2">
 </h1>
-
-## **Main Repository**
-
-##### Dev Thanos.   [DEV-TXT-LEECH 👨‍💻](https://github.com/Dev-Thanos/DEV-TXT-LEECH)
-
-
-
-
-
-## _Deploy Via Buttons_
 <br>
 <details>
   <summary><b>Deploy on Heroku</b></summary>
@@ -21,7 +11,6 @@
 - <b>Fork This Repo
 - Click on Deploy Easily
 - Press the below button to Fast deploy on Heroku</b>
-
 
    [![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
 - <b>Go to <a href="#mandatory-vars">variables tab</a> for more info on setting up environmental variables.</b></details>
@@ -56,22 +45,14 @@ Go to https://uptimerobot.com/ and add a monitor to keep your bot alive.
 Use these settings when adding a monitor:</b>
 <br>
 <br>
-<img src="https://telegra.ph/file/a79a156e44f43c9833b50.jpg" alt="render template">
+<img src="https://i.ibb.co/v6Vr7HCt/1000003297.png" alt="render template">
 <br>
 <br>
 <b>Click on the below button to deploy directly to render ↓</b>
 <br>
 <br>
-<a href="https://render.com/deploy?repo=https://github.com/Dev-Thanos/DEV-TXT-LEECH/tree/main">
+<a href="https://render.com/deploy?repo=https://github.com/VAiDH1661/ITsGOLU_UPLOADER">
 <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render">
 </a>
 </details>
 
-
-## **Special Thanks to 💓**
-
-
-
-- Thanks to [⌯ FʀᴏɴᴛMᴀɴ | ×͜× |](https://t.me/coderthanos) (myself) for modifying thiss Repo  .
-- Thanks to [Trio UG](https://t.me/triobots) for fast uploading method .  
-- Thanks to [NikhilL Saini](https://t.me/saini_contact_bot) for base repo & main repo 
