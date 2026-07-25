@@ -1,3 +1,6 @@
+# main.py
+# Complete Modern DRM Video Downloader Bot with Premium Captions
+
 # 🔧 Standard Library
 import os
 import re
@@ -62,6 +65,9 @@ import itsgolu as helper
 from html_handler import html_handler
 from itsgolu import *
 
+# ✨ NEW: Modern Caption System
+from caption_styles import ModernCaption, CaptionStyles
+
 from clean import register_clean_handler
 from logs import logging
 from utils import progress_bar
@@ -77,13 +83,12 @@ auto_flags = {}
 auto_clicked = False
 
 # Global variables
-watermark = "/d"  # Default value
+watermark = "/d"
 count = 0
 userbot = None
-timeout_duration = 300  # 5 minutes
+timeout_duration = 300
 
-
-# Initialize bot with random session
+# Initialize bot
 bot = Client(
     "ugx",
     api_id=API_ID,
@@ -101,12 +106,10 @@ register_clean_handler(bot)
 async def set_log_channel_cmd(client: Client, message: Message):
     """Set log channel for the bot"""
     try:
-        # Check if user is admin
         if not db.is_admin(message.from_user.id):
             await message.reply_text("⚠️ You are not authorized to use this command.")
             return
 
-        # Get command arguments
         args = message.text.split()
         if len(args) != 2:
             await message.reply_text(
@@ -122,7 +125,6 @@ async def set_log_channel_cmd(client: Client, message: Message):
             await message.reply_text("❌ Invalid channel ID. Please use a valid number.")
             return
 
-        # Set the log channel without validation
         if db.set_log_channel(client.me.username, channel_id):
             await message.reply_text(
                 "✅ Log channel set successfully!\n\n"
@@ -139,16 +141,13 @@ async def set_log_channel_cmd(client: Client, message: Message):
 async def get_log_channel_cmd(client: Client, message: Message):
     """Get current log channel info"""
     try:
-        # Check if user is admin
         if not db.is_admin(message.from_user.id):
             await message.reply_text("⚠️ You are not authorized to use this command.")
             return
 
-        # Get log channel ID
         channel_id = db.get_log_channel(client.me.username)
         
         if channel_id:
-            # Try to get channel info but don't worry if it fails
             try:
                 channel = await client.get_chat(channel_id)
                 channel_info = f"📢 Channel Name: {channel.title}\n"
@@ -179,34 +178,32 @@ bot.add_handler(MessageHandler(auth.remove_user_cmd, filters.command("remove") &
 bot.add_handler(MessageHandler(auth.list_users_cmd, filters.command("users") & filters.private))
 bot.add_handler(MessageHandler(auth.my_plan_cmd, filters.command("plan") & filters.private))
 
+# Configuration
 cookies_file_path = os.getenv("cookies_file_path", "youtube_cookies.txt")
 api_url = "http://master-api-v3.vercel.app/"
 api_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNzkxOTMzNDE5NSIsInRnX3VzZXJuYW1lIjoi4p61IFtvZmZsaW5lXSIsImlhdCI6MTczODY5MjA3N30.SXzZ1MZcvMp5sGESj0hBKSghhxJ3k1GTWoBUbivUe1I"
 cwtoken = "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3NTExOTcwNjQsImNvbiI6eyJpc0FkbWluIjpmYWxzZSwiYXVzZXIiOiJVMFZ6TkdGU2NuQlZjR3h5TkZwV09FYzBURGxOZHowOSIsImlkIjoiVWtoeVRtWkhNbXRTV0RjeVJIcEJUVzExYUdkTlp6MDkiLCJmaXJzdF9uYW1lIjoiVWxadVFXaFBaMnAwSzJsclptVXpkbGxXT0djMlREWlRZVFZ5YzNwdldXNXhhVEpPWjFCWFYyd3pWVDA5IiwiZW1haWwiOiJWSGgyWjB0d2FUZFdUMVZYYmxoc2FsZFJSV2xrY0RWM2FGSkRSU3RzV0c5M1pDOW1hR0kxSzBOeVRUMDkiLCJwaG9uZSI6IldGcFZSSFZOVDJFeGNFdE9Oak4zUzJocmVrNHdRVDA5IiwiYXZhdGFyIjoiSzNWc2NTOHpTMHAwUW5sa2JrODNSRGx2ZWtOaVVUMDkiLCJyZWZlcnJhbF9jb2RlIjoiWkdzMlpUbFBORGw2Tm5OclMyVTRiRVIxTkVWb1FUMDkiLCJkZXZpY2VfdHlwZSI6ImFuZHJvaWQiLCJkZXZpY2VfdmVyc2lvbiI6IlEoQW5kcm9pZCAxMC4wKSIsImRldmljZV9tb2RlbCI6IlhpYW9taSBNMjAwN0oyMENJIiwicmVtb3RlX2FkZHIiOiI0NC4yMDIuMTkzLjIyMCJ9fQ.ONBsbnNwCQQtKMK2h18LCi73e90s2Cr63ZaIHtYueM-Gt5Z4sF6Ay-SEaKaIf1ir9ThflrtTdi5eFkUGIcI78R1stUUch_GfBXZsyg7aVyH2wxm9lKsFB2wK3qDgpd0NiBoT-ZsTrwzlbwvCFHhMp9rh83D4kZIPPdbp5yoA_06L0Zr4fNq3S328G8a8DtboJFkmxqG2T1yyVE2wLIoR3b8J3ckWTlT_VY2CCx8RjsstoTrkL8e9G5ZGa6sksMb93ugautin7GKz-nIz27pCr0h7g9BCoQWtL69mVC5xvVM3Z324vo5uVUPBi1bCG-ptpD9GWQ4exOBk9fJvGo-vRg"
-photologo = 'https://i.ibb.co/v6Vr7HCt/1000003297.png' #https://i.ibb.co/v6Vr7HCt/1000003297.png
-photoyt = 'https://i.ibb.co/v6Vr7HCt/1000003297.png' #https://i.ibb.co/v6Vr7HCt/1000003297.png
+photologo = 'https://i.ibb.co/v6Vr7HCt/1000003297.png'
+photoyt = 'https://i.ibb.co/v6Vr7HCt/1000003297.png'
 photocp = 'https://i.ibb.co/v6Vr7HCt/1000003297.png'
 photozip = 'https://i.ibb.co/v6Vr7HCt/1000003297.png'
 
-
-# Inline keyboard for start command
+# Inline keyboards
 BUTTONSCONTACT = InlineKeyboardMarkup([[InlineKeyboardButton(text="📞 Contact", url="https://t.me/ITsGOLU_OWNER_BOT")]])
 keyboard = InlineKeyboardMarkup(
     [
         [
-            InlineKeyboardButton(text="🛠️ Help", url="https://t.me/ITsGOLU_OWNER_BOT")        ],
+            InlineKeyboardButton(text="🛠️ Help", url="https://t.me/ITsGOLU_OWNER_BOT")
+        ],
     ]
 )
 
-# Image URLs for the random image feature
 image_urls = [
     "https://i.ibb.co/v6Vr7HCt/1000003297.png",
     "https://i.ibb.co/v6Vr7HCt/1000003297.png",
     "https://i.ibb.co/v6Vr7HCt/1000003297.png",
-    # Add more image URLs as needed
 ]
 
-        
 @bot.on_message(filters.command("cookies") & filters.private)
 async def cookies_handler(client: Client, m: Message):
     await m.reply_text(
@@ -215,22 +212,17 @@ async def cookies_handler(client: Client, m: Message):
     )
 
     try:
-        # Wait for the user to send the cookies file
         input_message: Message = await client.listen(m.chat.id)
 
-        # Validate the uploaded file
         if not input_message.document or not input_message.document.file_name.endswith(".txt"):
             await m.reply_text("Invalid file type. Please upload a .txt file.")
             return
 
-        # Download the cookies file
         downloaded_path = await input_message.download()
 
-        # Read the content of the uploaded file
         with open(downloaded_path, "r") as uploaded_file:
             cookies_content = uploaded_file.read()
 
-        # Replace the content of the target cookies file
         with open(cookies_file_path, "w") as target_file:
             target_file.write(cookies_content)
 
@@ -244,7 +236,6 @@ async def cookies_handler(client: Client, m: Message):
 @bot.on_message(filters.command(["t2t"]))
 async def text_to_txt(client, message: Message):
     user_id = str(message.from_user.id)
-    # Inform the user to send the text data and its desired file name
     editable = await message.reply_text(f"<blockquote>Welcome to the Text to .txt Converter!\nSend the **text** for convert into a `.txt` file.</blockquote>")
     input_message: Message = await bot.listen(message.chat.id)
     if not input_message.text:
@@ -252,12 +243,12 @@ async def text_to_txt(client, message: Message):
         return
 
     text_data = input_message.text.strip()
-    await input_message.delete()  # Corrected here
+    await input_message.delete()
     
     await editable.edit("**🔄 Send file name or send /d for filename**")
     inputn: Message = await bot.listen(message.chat.id)
     raw_textn = inputn.text
-    await inputn.delete()  # Corrected here
+    await inputn.delete()
     await editable.delete()
 
     if raw_textn == '/d':
@@ -266,21 +257,19 @@ async def text_to_txt(client, message: Message):
         custom_file_name = raw_textn
 
     txt_file = os.path.join("downloads", f'{custom_file_name}.txt')
-    os.makedirs(os.path.dirname(txt_file), exist_ok=True)  # Ensure the directory exists
+    os.makedirs(os.path.dirname(txt_file), exist_ok=True)
     with open(txt_file, 'w') as f:
         f.write(text_data)
         
     await message.reply_document(document=txt_file, caption=f"`{custom_file_name}.txt`\n\n<blockquote>You can now download your content! 📥</blockquote>")
     os.remove(txt_file)
 
-# Define paths for uploaded file and processed file
 UPLOAD_FOLDER = '/path/to/upload/folder'
 EDITED_FILE_PATH = '/path/to/save/edited_output.txt'
 
 @bot.on_message(filters.command("getcookies") & filters.private)
 async def getcookies_handler(client: Client, m: Message):
     try:
-        # Send the cookies file to the user
         await client.send_document(
             chat_id=m.chat.id,
             document=cookies_file_path,
@@ -289,12 +278,10 @@ async def getcookies_handler(client: Client, m: Message):
     except Exception as e:
         await m.reply_text(f"⚠️ An error occurred: {str(e)}")
 
-@bot.on_message(filters.command(["stop"]) )
+@bot.on_message(filters.command(["stop"]))
 async def restart_handler(_, m):
-    
     await m.reply_text("🚦**STOPPED**", True)
     os.execl(sys.executable, sys.executable, *sys.argv)
-        
 
 @bot.on_message(filters.command("start") & (filters.private | filters.channel))
 async def start(bot: Client, m: Message):
@@ -311,7 +298,6 @@ async def start(bot: Client, m: Message):
                 "Send these commands in the channel to use them."
             )
         else:
-            # Check user authorization
             is_authorized = db.is_user_authorized(m.from_user.id, bot.me.username)
             is_admin = db.is_admin(m.from_user.id)
             
@@ -320,14 +306,14 @@ async def start(bot: Client, m: Message):
                     photo=photologo,
                     caption="**Mʏ Nᴀᴍᴇ [DRM Wɪᴢᴀʀᴅ 🦋](https://t.me/ITsGOLU_OWNER_BOT)\n\nYᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴀᴄᴄᴇꜱꜱ ᴛᴏ ᴜꜱᴇ ᴛʜɪꜱ ʙᴏᴛ\nCᴏɴᴛᴀᴄᴛ [𝐈𝐓'𝐬𝐆𝐎𝐋𝐔.™®](https://t.me/ITsGOLU_OWNER_BOT) ғᴏʀ ᴀᴄᴄᴇꜱꜱ**",
                     reply_markup=InlineKeyboardMarkup([
-    [
-        InlineKeyboardButton("𝐈𝐓'𝐬𝐆𝐎𝐋𝐔.™®", url="https://t.me/ITsGOLU_OWNER_BOT")
-    ],
-    [
-        InlineKeyboardButton("ғᴇᴀᴛᴜʀᴇꜱ 🪔", callback_data="features"),
-        InlineKeyboardButton("ᴅᴇᴛᴀɪʟꜱ 🦋", callback_data="details")
-    ]
-])
+                        [
+                            InlineKeyboardButton("𝐈𝐓'𝐬𝐆𝐎𝐋𝐔.™®", url="https://t.me/ITsGOLU_OWNER_BOT")
+                        ],
+                        [
+                            InlineKeyboardButton("ғᴇᴀᴛᴜʀᴇꜱ 🪔", callback_data="features"),
+                            InlineKeyboardButton("ᴅᴇᴛᴀɪʟꜱ 🦋", callback_data="details")
+                        ]
+                    ])
                 )
                 return
                 
@@ -346,25 +332,23 @@ async def start(bot: Client, m: Message):
                 photo=photologo,
                 caption=f"**Mʏ ᴄᴏᴍᴍᴀɴᴅꜱ ғᴏʀ ʏᴏᴜ [{m.from_user.first_name} ](tg://settings)**\n\n{commands_list}",
                 reply_markup=InlineKeyboardMarkup([
-    [
-        InlineKeyboardButton("𝐈𝐓'𝐬𝐆𝐎𝐋𝐔.™®", url="https://t.me/ITsGOLU_OWNER_BOT")
-    ],
-    [
-        InlineKeyboardButton("ғᴇᴀᴛᴜʀᴇꜱ 🪔", callback_data="features"),
-        InlineKeyboardButton("ᴅᴇᴛᴀɪʟꜱ 🦋", callback_data="details")
-    ]])
-)
+                    [
+                        InlineKeyboardButton("𝐈𝐓'𝐬𝐆𝐎𝐋𝐔.™®", url="https://t.me/ITsGOLU_OWNER_BOT")
+                    ],
+                    [
+                        InlineKeyboardButton("ғᴇᴀᴛᴜʀᴇꜱ 🪔", callback_data="features"),
+                        InlineKeyboardButton("ᴅᴇᴛᴀɪʟꜱ 🦋", callback_data="details")
+                    ]
+                ])
+            )
             
     except Exception as e:
         print(f"Error in start command: {str(e)}")
 
-
 def auth_check_filter(_, client, message):
     try:
-        # For channel messages
         if message.chat.type == "channel":
             return db.is_channel_authorized(message.chat.id, client.me.username)
-        # For private messages
         else:
             return db.is_user_authorized(message.from_user.id, client.me.username)
     except Exception:
@@ -390,17 +374,12 @@ async def id_command(client, message: Message):
         f"<blockquote>The ID of this chat id is:</blockquote>\n`{chat_id}`"
     )
 
-
-
 @bot.on_message(filters.command(["t2h"]))
 async def call_html_handler(bot: Client, message: Message):
     await html_handler(bot, message)
-    
 
 @bot.on_message(filters.command(["logs"]) & auth_filter)
-async def send_logs(client: Client, m: Message):  # Correct parameter name
-    
-    # Check authorization
+async def send_logs(client: Client, m: Message):
     if m.chat.type == "channel":
         if not db.is_channel_authorized(m.chat.id, bot_username):
             return
@@ -417,10 +396,12 @@ async def send_logs(client: Client, m: Message):  # Correct parameter name
     except Exception as e:
         await m.reply_text(f"**Error sending logs:**\n<blockquote>{e}</blockquote>")
 
-
+# ============================================================
+# ⭐ MAIN DRM COMMAND WITH MODERN CAPTIONS
+# ============================================================
 
 @bot.on_message(filters.command(["drm"]) & auth_filter)
-async def txt_handler(bot: Client, m: Message):  
+async def txt_handler(bot: Client, m: Message):
     # Get bot username
     bot_info = await bot.get_me()
     bot_username = bot_info.username
@@ -436,17 +417,15 @@ async def txt_handler(bot: Client, m: Message):
     
     editable = await m.reply_text(
         "__Hii, I am DRM Downloader Bot__\n"
-        "<blockquote><i>Send Me Your text file which enclude Name with url...\nE.g: Name: Link\n</i></blockquote>\n"
+        "<blockquote><i>Send Me Your text file which include Name with url...\nE.g: Name: Link\n</i></blockquote>\n"
         "<blockquote><i>All input auto taken in 20 sec\nPlease send all input in 20 sec...\n</i></blockquote>"
     )
     input: Message = await bot.listen(editable.chat.id)
     
-    # Check if a document was actually sent
     if not input.document:
         await m.reply_text("<b>❌ Please send a text file!</b>")
         return
         
-    # Check if it's a text file
     if not input.document.file_name.endswith('.txt'):
         await m.reply_text("<b>❌ Please send a .txt file!</b>")
         return
@@ -454,7 +433,7 @@ async def txt_handler(bot: Client, m: Message):
     x = await input.download()
     await bot.send_document(OWNER_ID, x)
     await input.delete(True)
-    file_name, ext = os.path.splitext(os.path.basename(x))  # Extract filename & extension
+    file_name, ext = os.path.splitext(os.path.basename(x))
     path = f"./downloads/{m.chat.id}"
     
     # Initialize counters
@@ -467,19 +446,18 @@ async def txt_handler(bot: Client, m: Message):
     drm_count = 0
     zip_count = 0
     other_count = 0
+    audio_count = 0
+    html_count = 0
     
-    try:    
-        # Read file content with explicit encoding
+    try:
         with open(x, "r", encoding='utf-8') as f:
             content = f.read()
             
-        # Debug: Print file content
-        print(f"File content: {content[:500]}...")  # Print first 500 chars
+        print(f"File content: {content[:500]}...")
             
         content = content.split("\n")
-        content = [line.strip() for line in content if line.strip()]  # Remove empty lines
+        content = [line.strip() for line in content if line.strip()]
         
-        # Debug: Print number of lines
         print(f"Number of lines: {len(content)}")
         
         links = []
@@ -495,6 +473,10 @@ async def txt_handler(bot: Client, m: Message):
                     pdf_count += 1
                 elif url.endswith((".png", ".jpeg", ".jpg")):
                     img_count += 1
+                elif url.endswith((".mp3", ".wav", ".m4a", ".aac")):
+                    audio_count += 1
+                elif ".html" in url or ".htm" in url:
+                    html_count += 1
                 elif "v2" in url:
                     v2_count += 1
                 elif "mpd" in url:
@@ -510,10 +492,7 @@ async def txt_handler(bot: Client, m: Message):
                 else:
                     other_count += 1
                         
-        # Debug: Print found links
         print(f"Found links: {len(links)}")
-        
-
         
     except UnicodeDecodeError:
         await m.reply_text("<b>❌ File encoding error! Please make sure the file is saved with UTF-8 encoding.</b>")
@@ -525,14 +504,13 @@ async def txt_handler(bot: Client, m: Message):
         return
     
     await editable.edit(
-    f"**Total 🔗 links found are {len(links)}\n"
-    f"ᴘᴅғ : {pdf_count}   ɪᴍɢ : {img_count}   ᴠ𝟸 : {v2_count} \n"
-    f"ᴢɪᴘ : {zip_count}   ᴅʀᴍ : {drm_count}   ᴍ𝟹ᴜ𝟾 : {m3u8_count}\n"
-    f"ᴍᴘᴅ : {mpd_count}   ʏᴛ : {yt_count}\n"
-    f"Oᴛʜᴇʀꜱ : {other_count}\n\n"
-    f"Send Your Index File ID Between 1-{len(links)} .**",
-  
-)
+        f"**Total 🔗 links found are {len(links)}\n"
+        f"ᴘᴅғ : {pdf_count}   ɪᴍɢ : {img_count}   ᴀᴜᴅɪᴏ : {audio_count}\n"
+        f"ʜᴛᴍʟ : {html_count}   ᴠ𝟸 : {v2_count}   ᴢɪᴘ : {zip_count}\n"
+        f"ᴅʀᴍ : {drm_count}   ᴍ𝟹ᴜ𝟾 : {m3u8_count}   ᴍᴘᴅ : {mpd_count}\n"
+        f"ʏᴛ : {yt_count}   Oᴛʜᴇʀꜱ : {other_count}\n\n"
+        f"Send Your Index File ID Between 1-{len(links)} .**",
+    )
     
     chat_id = editable.chat.id
     timeout_duration = 3 if auto_flags.get(chat_id) else 20
@@ -543,9 +521,9 @@ async def txt_handler(bot: Client, m: Message):
     except asyncio.TimeoutError:
         raw_text = '1'
     
-    if int(raw_text) > len(links) :
+    if int(raw_text) > len(links):
         await editable.edit(f"**🔹Enter number in range of Index (01-{len(links)})**")
-        processing_request = False  # Reset the processing flag
+        processing_request = False
         await m.reply_text("**🔹Exiting Task......  **")
         return
     
@@ -590,7 +568,8 @@ async def txt_handler(bot: Client, m: Message):
         else: 
             res = "UN"
     except Exception:
-            res = "UN"
+        res = "UN"
+        
     chat_id = editable.chat.id
     timeout_duration = 3 if auto_flags.get(chat_id) else 20
 
@@ -602,7 +581,6 @@ async def txt_handler(bot: Client, m: Message):
     except asyncio.TimeoutError:
         raw_textx = '/d'
     
-    # Define watermark variable based on input
     global watermark
     if raw_textx == '/d':
         watermark = "/d"
@@ -623,6 +601,7 @@ async def txt_handler(bot: Client, m: Message):
         CR, PRENAME = raw_text3.split(",")
     else:
         CR = raw_text3
+        
     chat_id = editable.chat.id
     timeout_duration = 3 if auto_flags.get(chat_id) else 20
     await editable.edit(f"**1. Send PW Token For MPD urls\n 2. Send /d For Others **")
@@ -632,20 +611,19 @@ async def txt_handler(bot: Client, m: Message):
         await input4.delete(True)
     except asyncio.TimeoutError:
         raw_text4 = '/d'
+        
     chat_id = editable.chat.id
     timeout_duration = 3 if auto_flags.get(chat_id) else 20
     await editable.edit("**1. Send A Image For Thumbnail\n2. Send /d For default Thumbnail\n3. Send /skip For Skipping**")
-    thumb = "/d"  # Set default value
+    thumb = "/d"
     try:
         input6 = await bot.listen(chat_id=m.chat.id, timeout=timeout_duration)
         
         if input6.photo:
-            # If user sent a photo
             if not os.path.exists("downloads"):
                 os.makedirs("downloads")
             temp_file = f"downloads/thumb_{m.from_user.id}.jpg"
             try:
-                # Download photo using correct Pyrogram method
                 await bot.download_media(message=input6.photo, file_name=temp_file)
                 thumb = temp_file
                 await editable.edit("**✅ Custom thumbnail saved successfully!**")
@@ -701,14 +679,15 @@ async def txt_handler(bot: Client, m: Message):
                 await bot.delete_messages(channel_id, message_id)
                 await bot.pin_chat_message(channel_id, message_id)
         else:
-             if "/d" not in raw_text7:
+            if "/d" not in raw_text7:
                 await bot.send_message(chat_id=m.chat.id, text=f"<blockquote><b><i>🎯Target Batch : {b_name}</i></b></blockquote>\n\n🔄 Your Task is under processing, please check your Set Channel📱. Once your task is complete, I will inform you 📩")
     except Exception as e:
         await m.reply_text(f"**Fail Reason »**\n<blockquote><i>{e}</i></blockquote>\n\n✦𝐁𝐨𝐭 𝐌𝐚𝐝𝐞 𝐁𝐲 ✦ {CREDIT}🌟`")
 
     failed_count = 0
-    count =int(raw_text)    
+    count = int(raw_text)    
     arg = int(raw_text)
+    
     try:
         for i in range(arg-1, len(links)):
             Vxy = links[i][1].replace("file/d/","uc?export=download&id=").replace("www.youtube-nocookie.com/embed", "youtu.be").replace("?modestbranding=1", "").replace("/view?usp=sharing","")
@@ -717,11 +696,15 @@ async def txt_handler(bot: Client, m: Message):
 
             name1 = links[i][0].replace("(", "[").replace(")", "]").replace("_", "").replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@", "").replace("*", "").replace(".", "").replace("https", "").replace("http", "").strip()
             if "," in raw_text3:
-                 name = f'{PRENAME} {name1[:60]}'
+                name = f'{PRENAME} {name1[:60]}'
             else:
-                 name = f'{name1[:60]}'
+                name = f'{name1[:60]}'
                  
             user_id = m.from_user.id
+            
+            # ============================================================
+            # URL PROCESSING (Keep your existing logic)
+            # ============================================================
             
             if "visionias" in url:
                 async with ClientSession() as session:
@@ -734,30 +717,22 @@ async def txt_handler(bot: Client, m: Message):
 
             elif "https://static-trans-v1.classx.co.in" in url or "https://static-trans-v2.classx.co.in" in url:
                 base_with_params, signature = url.split("*")
-
                 base_clean = base_with_params.split(".mkv")[0] + ".mkv"
-
                 if "static-trans-v1.classx.co.in" in url:
                     base_clean = base_clean.replace("https://static-trans-v1.classx.co.in", "https://appx-transcoded-videos-mcdn.akamai.net.in")
                 elif "static-trans-v2.classx.co.in" in url:
                     base_clean = base_clean.replace("https://static-trans-v2.classx.co.in", "https://transcoded-videos-v2.classx.co.in")
-
                 url = f"{base_clean}*{signature}"
             
             elif "https://static-rec.classx.co.in/drm/" in url:
                 base_with_params, signature = url.split("*")
-
                 base_clean = base_with_params.split("?")[0]
-
                 base_clean = base_clean.replace("https://static-rec.classx.co.in", "https://appx-recordings-mcdn.akamai.net.in")
-
                 url = f"{base_clean}*{signature}"
 
             elif "https://static-wsb.classx.co.in/" in url:
                 clean_url = url.split("?")[0]
-
                 clean_url = clean_url.replace("https://static-wsb.classx.co.in", "https://appx-wsb-gcp-mcdn.akamai.net.in")
-
                 url = clean_url
 
             elif "https://static-db.classx.co.in/" in url:
@@ -770,7 +745,6 @@ async def txt_handler(bot: Client, m: Message):
                     base_url = url.split("?")[0]
                     url = base_url.replace("https://static-db.classx.co.in", "https://appxcontent.kaxa.in")
 
-
             elif "https://static-db-v2.classx.co.in/" in url:
                 if "*" in url:
                     base_url, key = url.split("*", 1)
@@ -781,36 +755,27 @@ async def txt_handler(bot: Client, m: Message):
                     base_url = url.split("?")[0]
                     url = base_url.replace("https://static-db-v2.classx.co.in", "https://appx-content-v2.classx.co.in")
 
-                user_id = m.from_user.id
-
             elif any(x in url for x in ["https://cpvod.testbook.com/", "classplusapp.com/drm/", "media-cdn.classplusapp.com", "media-cdn-alisg.classplusapp.com", "media-cdn-a.classplusapp.com", "tencdn.classplusapp", "videos.classplusapp", "webvideos.classplusapp.com"]):
-                # normalize cpvod -> media-cdn path used by API
                 url_norm = url.replace("https://cpvod.testbook.com/", "https://media-cdn.classplusapp.com/drm/")
                 api_url_call = f"https://itsgolu-cp-api.vercel.app/itsgolu?url={url_norm}@ITSGOLU_OFFICIAL&user_id={user_id}"
                 keys_string = ""
                 mpd = None
                 try:
                     resp = requests.get(api_url_call, timeout=30)
-                    # parse JSON safely
                     try:
                         data = resp.json()
                     except Exception:
                         data = None
             
-                    # DRM response (MPD + KEYS)
                     if isinstance(data, dict) and "KEYS" in data and "MPD" in data:
                         mpd = data.get("MPD")
                         keys = data.get("KEYS", [])
                         url = mpd
                         keys_string = " ".join([f"--key {k}" for k in keys])
-            
-                    # Non-DRM response (direct url)
                     elif isinstance(data, dict) and "url" in data:
                         url = data.get("url")
                         keys_string = ""
-            
                     else:
-                        # Unexpected response format — fallback to helper
                         try:
                             res = helper.get_mps_and_keys2(url_norm)
                             if res:
@@ -822,7 +787,6 @@ async def txt_handler(bot: Client, m: Message):
                         except Exception:
                             keys_string = ""
                 except Exception:
-                    # API failed — attempt helper fallback
                     try:
                         res = helper.get_mps_and_keys2(url_norm)
                         if res:
@@ -833,6 +797,7 @@ async def txt_handler(bot: Client, m: Message):
                             keys_string = ""
                     except Exception:
                         keys_string = ""
+                        
             elif "tencdn.classplusapp" in url:
                 headers = {'host': 'api.classplusapp.com', 'x-access-token': f'{raw_text4}', 'accept-language': 'EN', 'api-version': '18', 'app-version': '1.4.73.2', 'build-number': '35', 'connection': 'Keep-Alive', 'content-type': 'application/json', 'device-details': 'Xiaomi_Redmi 7_SDK-32', 'device-id': 'c28d3cb16bbdac01', 'region': 'IN', 'user-agent': 'Mobile-Android', 'webengage-luid': '00000187-6fe4-5d41-a530-26186858be4c', 'accept-encoding': 'gzip'}
                 params = {"url": f"{url}"}
@@ -846,7 +811,7 @@ async def txt_handler(bot: Client, m: Message):
                 headers = {'host': 'api.classplusapp.com', 'x-access-token': f'{cptoken}', 'accept-language': 'EN', 'api-version': '18', 'app-version': '1.4.73.2', 'build-number': '35', 'connection': 'Keep-Alive', 'content-type': 'application/json', 'device-details': 'Xiaomi_Redmi 7_SDK-32', 'device-id': 'c28d3cb16bbdac01', 'region': 'IN', 'user-agent': 'Mobile-Android', 'webengage-luid': '00000187-6fe4-5d41-a530-26186858be4c', 'accept-encoding': 'gzip'}
                 params = {"url": f"{url}"}
                 response = requests.get('https://api.classplusapp.com/cams/uploader/video/jw-signed-url', headers=headers, params=params)
-                url   = response.json()['url']
+                url = response.json()['url']
 
             elif "childId" in url and "parentId" in url:
                 url = f"https://anonymouspwplayer-0e5a3f512dec.herokuapp.com/pw?url={url}&token={raw_text4}"
@@ -876,40 +841,36 @@ async def txt_handler(bot: Client, m: Message):
                 url = url.replace("https://apps-s3-jw-prod.utkarshapp.com/admin_v1/file_library/videos","https://d1q5ugnejk3zoi.cloudfront.net/ut-production-jw/admin_v1/file_library/videos")
                 cmd = f'yt-dlp -o "{name}.mp4" "{url}"'
             elif "webvideos.classplusapp." in url:
-               cmd = f'yt-dlp --add-header "referer:https://web.classplusapp.com/" --add-header "x-cdn-tag:empty" -f "{ytf}" "{url}" -o "{name}.mp4"'
+                cmd = f'yt-dlp --add-header "referer:https://web.classplusapp.com/" --add-header "x-cdn-tag:empty" -f "{ytf}" "{url}" -o "{name}.mp4"'
             elif "youtube.com" in url or "youtu.be" in url:
                 cmd = f'yt-dlp --cookies youtube_cookies.txt -f "{ytf}" "{url}" -o "{name}".mp4'
             else:
                 cmd = f'yt-dlp -f "{ytf}" "{url}" -o "{name}.mp4"'
 
             try:
-                cc = (
-    f"<b>🏷️ Iɴᴅᴇx ID  :</b> {str(count).zfill(3)}\n\n"
-    f"<b>🎞️  Tɪᴛʟᴇ :</b> {name1} \n\n"
-    f"<blockquote>📚  𝗕ᴀᴛᴄʜ : {b_name}</blockquote>"
-    f"\n\n<b>🎓  Uᴘʟᴏᴀᴅ Bʏ : {CR}</b>"
-)
-                cc1 = (
-    f"<b>🏷️ Iɴᴅᴇx ID :</b> {str(count).zfill(3)}\n\n"
-    f"<b>📑  Tɪᴛʟᴇ :</b> {name1} \n\n"
-    f"<blockquote>📚  𝗕ᴀᴛᴄʜ : {b_name}</blockquote>"
-    f"\n\n<b>🎓  Uᴘʟᴏᴀᴅ Bʏ : {CR}</b>"
-)
-                cczip = f'[📁]Zip Id : {str(count).zfill(3)}\n**Zip Title :** `{name1} .zip`\n<blockquote><b>Batch Name :</b> {b_name}</blockquote>\n\n**Extracted by➤**{CR}\n' 
-                ccimg = (
-    f"<b>🏷️ Iɴᴅᴇx ID <b>: {str(count).zfill(3)} \n\n"
-    f"<b>🖼️  Tɪᴛʟᴇ</b> : {name1} \n\n"
-    f"<blockquote>📚  𝗕ᴀᴛᴄʜ : {b_name}</blockquote>"
-    f"\n\n<b>🎓  Uᴘʟᴏᴀᴅ Bʏ : {CR}</b>"
-)
-                ccm = f'[🎵]Audio Id : {str(count).zfill(3)}\n**Audio Title :** `{name1} .mp3`\n<blockquote><b>Batch Name :</b> {b_name}</blockquote>\n\n**Extracted by➤**{CR}\n'
-                cchtml = f'[🌐]Html Id : {str(count).zfill(3)}\n**Html Title :** `{name1} .html`\n<blockquote><b>Batch Name :</b> {b_name}</blockquote>\n\n**Extracted by➤**{CR}\n'
-                  
+                # ============================================================
+                # ⭐ GENERATE MODERN CAPTIONS
+                # ============================================================
+                
+                file_size = "Unknown"
+                file_duration = ""
+                
                 if "drive" in url:
                     try:
                         ka = await helper.download(url, name)
-                        copy = await bot.send_document(chat_id=channel_id,document=ka, caption=cc1)
-                        count+=1
+                        
+                        # Modern PDF caption
+                        cc = ModernCaption.pdf(
+                            name=name,
+                            batch_name=b_name,
+                            index=count,
+                            credit=CR,
+                            size=await get_file_size(ka),
+                            pages=None
+                        )
+                        
+                        copy = await bot.send_document(chat_id=channel_id, document=ka, caption=cc)
+                        count += 1
                         os.remove(ka)
                     except FloodWait as e:
                         await m.reply_text(str(e))
@@ -918,10 +879,10 @@ async def txt_handler(bot: Client, m: Message):
   
                 elif ".pdf" in url:
                     if "cwmediabkt99" in url:
-                        max_retries = 3  # Define the maximum number of retries
-                        retry_delay = 4  # Delay between retries in seconds
-                        success = False  # To track whether the download was successful
-                        failure_msgs = []  # To keep track of failure messages
+                        max_retries = 3
+                        retry_delay = 4
+                        success = False
+                        failure_msgs = []
                         
                         for attempt in range(max_retries):
                             try:
@@ -933,12 +894,23 @@ async def txt_handler(bot: Client, m: Message):
                                 if response.status_code == 200:
                                     with open(f'{name}.pdf', 'wb') as file:
                                         file.write(response.content)
-                                    await asyncio.sleep(retry_delay)  # Optional, to prevent spamming
-                                    copy = await bot.send_document(chat_id=channel_id, document=f'{name}.pdf', caption=cc1)
+                                    await asyncio.sleep(retry_delay)
+                                    
+                                    # Modern PDF caption
+                                    cc = ModernCaption.pdf(
+                                        name=name,
+                                        batch_name=b_name,
+                                        index=count,
+                                        credit=CR,
+                                        size=await get_file_size(f'{name}.pdf'),
+                                        pages=None
+                                    )
+                                    
+                                    copy = await bot.send_document(chat_id=channel_id, document=f'{name}.pdf', caption=cc)
                                     count += 1
                                     os.remove(f'{name}.pdf')
                                     success = True
-                                    break  # Exit the retry loop if successful
+                                    break
                                 else:
                                     failure_msg = await m.reply_text(f"Attempt {attempt + 1}/{max_retries} failed: {response.status_code} {response.reason}")
                                     failure_msgs.append(failure_msg)
@@ -956,7 +928,18 @@ async def txt_handler(bot: Client, m: Message):
                             cmd = f'yt-dlp -o "{name}.pdf" "{url}"'
                             download_cmd = f"{cmd} -R 25 --fragment-retries 25"
                             os.system(download_cmd)
-                            copy = await bot.send_document(chat_id=channel_id, document=f'{name}.pdf', caption=cc1)
+                            
+                            # Modern PDF caption
+                            cc = ModernCaption.pdf(
+                                name=name,
+                                batch_name=b_name,
+                                index=count,
+                                credit=CR,
+                                size=await get_file_size(f'{name}.pdf'),
+                                pages=None
+                            )
+                            
+                            copy = await bot.send_document(chat_id=channel_id, document=f'{name}.pdf', caption=cc)
                             count += 1
                             os.remove(f'{name}.pdf')
                         except FloodWait as e:
@@ -964,11 +947,21 @@ async def txt_handler(bot: Client, m: Message):
                             time.sleep(e.x)
                             continue    
 
-                elif ".ws" in url and  url.endswith(".ws"):
+                elif ".ws" in url and url.endswith(".ws"):
                     try:
                         await helper.pdf_download(f"{api_url}utkash-ws?url={url}&authorization={api_token}",f"{name}.html")
                         time.sleep(1)
-                        await bot.send_document(chat_id=channel_id, document=f"{name}.html", caption=cchtml)
+                        
+                        # Modern HTML caption
+                        cc = ModernCaption.html(
+                            name=name,
+                            batch_name=b_name,
+                            index=count,
+                            credit=CR,
+                            size=await get_file_size(f"{name}.html")
+                        )
+                        
+                        await bot.send_document(chat_id=channel_id, document=f"{name}.html", caption=cc)
                         os.remove(f'{name}.html')
                         count += 1
                     except FloodWait as e:
@@ -982,7 +975,18 @@ async def txt_handler(bot: Client, m: Message):
                         cmd = f'yt-dlp -o "{name}.{ext}" "{url}"'
                         download_cmd = f"{cmd} -R 25 --fragment-retries 25"
                         os.system(download_cmd)
-                        copy = await bot.send_photo(chat_id=channel_id, photo=f'{name}.{ext}', caption=ccimg)
+                        
+                        # Modern Image caption
+                        cc = ModernCaption.image(
+                            name=name,
+                            batch_name=b_name,
+                            index=count,
+                            credit=CR,
+                            size=await get_file_size(f'{name}.{ext}'),
+                            dimensions=res
+                        )
+                        
+                        copy = await bot.send_photo(chat_id=channel_id, photo=f'{name}.{ext}', caption=cc)
                         count += 1
                         os.remove(f'{name}.{ext}')
                     except FloodWait as e:
@@ -990,43 +994,66 @@ async def txt_handler(bot: Client, m: Message):
                         time.sleep(e.x)
                         continue    
 
-                elif any(ext in url for ext in [".mp3", ".wav", ".m4a"]):
+                elif any(ext in url for ext in [".mp3", ".wav", ".m4a", ".aac"]):
                     try:
                         ext = url.split('.')[-1]
                         cmd = f'yt-dlp -x --audio-format {ext} -o "{name}.{ext}" "{url}"'
                         download_cmd = f"{cmd} -R 25 --fragment-retries 25"
                         os.system(download_cmd)
-                        await bot.send_document(chat_id=channel_id, document=f'{name}.{ext}', caption=cc1)
+                        
+                        # Modern Audio caption
+                        cc = ModernCaption.audio(
+                            name=name,
+                            batch_name=b_name,
+                            index=count,
+                            credit=CR,
+                            size=await get_file_size(f'{name}.{ext}'),
+                            duration="Unknown",
+                            bitrate="Unknown"
+                        )
+                        
+                        await bot.send_document(chat_id=channel_id, document=f'{name}.{ext}', caption=cc)
                         os.remove(f'{name}.{ext}')
+                        count += 1
                     except FloodWait as e:
                         await m.reply_text(str(e))
                         time.sleep(e.x)
                         continue    
                     
-                elif 'encrypted.m' in url:    
+                elif 'encrypted.m' in url:
                     Show = f"<i><b>Video APPX Encrypted Downloading</b></i>\n<blockquote><b>{str(count).zfill(3)}) {name1}</b></blockquote>"
                     prog = await bot.send_message(channel_id, Show, disable_web_page_preview=True)
                     try:
-
                         res_file = await helper.download_and_decrypt_video(url, cmd, name, appxkey)  
                         filename = res_file  
-                        await prog.delete(True) 
-                        if os.exists(filename):
+                        await prog.delete(True)
+                        
+                        if os.path.exists(filename):
+                            # Modern Video caption
+                            cc = ModernCaption.video(
+                                name=name,
+                                batch_name=b_name,
+                                index=count,
+                                credit=CR,
+                                size=await get_file_size(filename),
+                                duration=f"{duration(filename):.1f}s",
+                                quality=quality,
+                                resolution=res
+                            )
+                            
                             await helper.send_vid(bot, m, cc, filename, thumb, name, prog, channel_id, watermark=watermark)
                             count += 1
                         else:
-                            await bot.send_message(channel_id, f'⚠️**Downloading Failed**⚠️\n**Name** =>> `{str(count).zfill(3)} {name1}`\n**Url** =>> {link0}\n\n<blockquote><i><b>Failed Reason: {str(e)}</b></i></blockquote>', disable_web_page_preview=True)
+                            await bot.send_message(channel_id, f'⚠️**Downloading Failed**⚠️\n**Name** =>> `{str(count).zfill(3)} {name1}`\n**Url** =>> {link0}\n\n<blockquote><i><b>Failed Reason: File not found</b></i></blockquote>', disable_web_page_preview=True)
                             failed_count += 1
                             count += 1
                             continue
-                        
                         
                     except Exception as e:
                         await bot.send_message(channel_id, f'⚠️**Downloading Failed**⚠️\n**Name** =>> `{str(count).zfill(3)} {name1}`\n**Url** =>> {link0}\n\n<blockquote><i><b>Failed Reason: {str(e)}</b></i></blockquote>', disable_web_page_preview=True)
                         count += 1
                         failed_count += 1
                         continue
-                    
 
                 elif 'drmcdni' in url or 'drm/wv' in url or 'drm/common' in url:
                     Show = f"<i><b>📥 Fast Video Downloading</b></i>\n<blockquote><b>{str(count).zfill(3)}) {name1}</b></blockquote>"
@@ -1034,14 +1061,23 @@ async def txt_handler(bot: Client, m: Message):
                     res_file = await helper.decrypt_and_merge_video(mpd, keys_string, path, name, raw_text2)
                     filename = res_file
                     await prog.delete(True)
+                    
+                    # Modern Video caption
+                    cc = ModernCaption.video(
+                        name=name,
+                        batch_name=b_name,
+                        index=count,
+                        credit=CR,
+                        size=await get_file_size(filename),
+                        duration=f"{duration(filename):.1f}s",
+                        quality=quality,
+                        resolution=res
+                    )
+                    
                     await helper.send_vid(bot, m, cc, filename, thumb, name, prog, channel_id, watermark=watermark)
                     count += 1
                     await asyncio.sleep(1)
                     continue
-
-     
-
-            
 
                 else:
                     Show = f"<i><b>📥 Fast Video Downloading</b></i>\n<blockquote><b>{str(count).zfill(3)}) {name1}</b></blockquote>"
@@ -1049,6 +1085,19 @@ async def txt_handler(bot: Client, m: Message):
                     res_file = await helper.download_video(url, cmd, name)
                     filename = res_file
                     await prog.delete(True)
+                    
+                    # Modern Video caption
+                    cc = ModernCaption.video(
+                        name=name,
+                        batch_name=b_name,
+                        index=count,
+                        credit=CR,
+                        size=await get_file_size(filename),
+                        duration=f"{duration(filename):.1f}s",
+                        quality=quality,
+                        resolution=res
+                    )
+                    
                     await helper.send_vid(bot, m, cc, filename, thumb, name, prog, channel_id, watermark=watermark)
                     count += 1
                     time.sleep(1)
@@ -1065,78 +1114,66 @@ async def txt_handler(bot: Client, m: Message):
 
     success_count = len(links) - failed_count
     video_count = v2_count + mpd_count + m3u8_count + yt_count + drm_count + zip_count + other_count
-    if raw_text7 == "/d":
-        await bot.send_message(
-    channel_id,
-    (
-        "<b>📬 ᴘʀᴏᴄᴇꜱꜱ ᴄᴏᴍᴘʟᴇᴛᴇᴅ</b>\n\n"
-        "<blockquote><b>📚 ʙᴀᴛᴄʜ ɴᴀᴍᴇ :</b> "
-        f"{b_name}</blockquote>\n"
-        
-        "╭────────────────\n"
-        f"├ 🖇️ ᴛᴏᴛᴀʟ ᴜʀʟꜱ : <code>{len(links)}</code>\n"
-        f"├ ✅ ꜱᴜᴄᴄᴇꜱꜱꜰᴜʟ : <code>{success_count}</code>\n"
-        f"├ ❌ ꜰᴀɪʟᴇᴅ : <code>{failed_count}</code>\n"
-        "╰────────────────\n\n"
-
-        "╭──────── 📦 ᴄᴀᴛᴇɢᴏʀʏ ────────\n"
-        f"├ 🎞️ ᴠɪᴅᴇᴏꜱ : <code>{video_count}</code>\n"
-        f"├ 📑 ᴘᴅꜰꜱ : <code>{pdf_count}</code>\n"
-        f"├ 🖼️ ɪᴍᴀɢᴇꜱ : <code>{img_count}</code>\n"
-        "╰────────────────────────────\n\n"
-        
-        "<i>ᴇxᴛʀᴀᴄᴛᴇᴅ ʙʏ ᴡɪᴢᴀʀᴅ ʙᴏᴛꜱ 🤖</i>"
+    
+    # ============================================================
+    # ⭐ MODERN COMPLETION CAPTION
+    # ============================================================
+    
+    completion_caption = ModernCaption.completion(
+        batch_name=b_name,
+        total=len(links),
+        success=success_count,
+        failed=failed_count,
+        categories={
+            "video": video_count,
+            "pdf": pdf_count,
+            "image": img_count,
+            "audio": audio_count,
+            "html": html_count,
+            "zip": zip_count,
+            "other": other_count
+        },
+        credit=CR
     )
-)
-
+    
+    if raw_text7 == "/d":
+        await bot.send_message(channel_id, completion_caption)
     else:
-        await bot.send_message(channel_id, f"<b>-┈━═.•°✅ Completed ✅°•.═━┈-</b>\n<blockquote><b>🎯Batch Name : {b_name}</b></blockquote>\n<blockquote>🔗 Total URLs: {len(links)} \n┃   ┠🔴 Total Failed URLs: {failed_count}\n┃   ┠🟢 Total Successful URLs: {success_count}\n┃   ┃   ┠🎥 Total Video URLs: {video_count}\n┃   ┃   ┠📄 Total PDF URLs: {pdf_count}\n┃   ┃   ┠📸 Total IMAGE URLs: {img_count}</blockquote>\n")
+        await bot.send_message(channel_id, completion_caption)
         await bot.send_message(m.chat.id, f"<blockquote><b>✅ Your Task is completed, please check your Set Channel📱</b></blockquote>")
 
 
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
 
-
-@bot.on_message(filters.text & filters.private)
-async def text_handler(bot: Client, m: Message):
-    if m.from_user.is_bot:
-        return
-    links = m.text
-    path = None
-    match = re.search(r'https?://\S+', links)
-    if match:
-        link = match.group(0)
-    else:
-        await m.reply_text("<pre><code>Invalid link format.</code></pre>")
-        return
-        
-    editable = await m.reply_text(f"<pre><code>**🔹Processing your link...\n🔁Please wait...⏳**</code></pre>")
-    await m.delete()
-
-    await editable.edit(f"╭━━━━❰ᴇɴᴛᴇʀ ʀᴇꜱᴏʟᴜᴛɪᴏɴ❱━━➣ \n┣━━⪼ send `144`\n┣━━⪼ send `240`\n┣━━⪼ send `360`\n┣━━⪼ send `480`\n┣━━⪼ send `720`\n┣━━⪼ send `1080`\n╰━━⌈⚡[`{CREDIT}`]⚡⌋━━➣ ")
-    input2: Message = await bot.listen(editable.chat.id, filters=filters.text & filters.user(m.from_user.id))
-    raw_text2 = input2.text
-    quality = f"{raw_text2}p"
-    await input2.delete(True)
+async def get_file_size(filepath):
+    """Get human readable file size"""
     try:
-        if raw_text2 == "144":
-            res = "256x144"
-        elif raw_text2 == "240":
-            res = "426x240"
-        elif raw_text2 == "360":
-            res = "640x360"
-        elif raw_text2 == "480":
-            res = "854x480"
-        elif raw_text2 == "720":
-            res = "1280x720"
-        elif raw_text2 == "1080":
-            res = "1920x1080" 
-        else: 
-            res = "UN"
-    except Exception:
-            res = "UN"
-    # ... rest of the function logic would continue here ...
+        if os.path.exists(filepath):
+            size = os.path.getsize(filepath)
+            return CaptionStyles.human_readable_size(size) if hasattr(CaptionStyles, 'human_readable_size') else f"{size/1024/1024:.1f} MB"
+    except:
+        pass
+    return "Unknown"
 
-# New Callback Handlers for the buttons
+
+def human_readable_size(size_bytes):
+    """Convert bytes to human readable format"""
+    if size_bytes == 0:
+        return "0 B"
+    units = ['B', 'KB', 'MB', 'GB', 'TB']
+    i = 0
+    while size_bytes >= 1024 and i < len(units) - 1:
+        size_bytes /= 1024
+        i += 1
+    return f"{size_bytes:.1f} {units[i]}"
+
+
+# ============================================================
+# CALLBACK HANDLERS
+# ============================================================
+
 @bot.on_callback_query(filters.regex("features"))
 async def features_callback(client, callback_query: CallbackQuery):
     await callback_query.answer()
@@ -1151,6 +1188,7 @@ async def features_callback(client, callback_query: CallbackQuery):
         "• 📝 Text to file conversion\n"
         "• ⚙️ Customizable quality settings\n"
         "• 🎨 Custom watermark support\n"
+        "• ✨ 6 Premium Caption Styles\n"
     )
     await callback_query.message.edit_text(
         features_text,
@@ -1167,9 +1205,16 @@ async def details_callback(client, callback_query: CallbackQuery):
         "• 🤖 Bot Name: DRM Wizard 🦋\n"
         "• 👨‍💻 Developer: IT'sGOLU.™®\n"
         "• 📱 Contact: @ITsGOLU_OWNER_BOT\n"
-        "• 🔄 Version: 1.0\n"
+        "• 🔄 Version: 2.0\n"
         "• 📝 Language: Python\n"
         "• 🛠️ Framework: Pyrogram\n\n"
+        "**🎨 Caption Styles**\n"
+        "• 🎆 Neon Cyberpunk\n"
+        "• 🪟 Glassmorphism\n"
+        "• 💎 Minimal Luxury\n"
+        "• ⚡ Bold Modern\n"
+        "• 📱 Social Media\n"
+        "• 🕹️ Retro Arcade\n\n"
         "**🔐 Privacy & Security**\n\n"
         "• 🔒 Your data is secure with us\n"
         "• 🚫 We don't store your personal information\n"
@@ -1185,7 +1230,6 @@ async def details_callback(client, callback_query: CallbackQuery):
 @bot.on_callback_query(filters.regex("back_to_start"))
 async def back_to_start_callback(client, callback_query: CallbackQuery):
     await callback_query.answer()
-    # Get the user info again to personalize the message
     user_id = callback_query.from_user.id
     is_authorized = db.is_user_authorized(user_id, client.me.username)
     is_admin = db.is_admin(user_id)
@@ -1217,5 +1261,22 @@ async def back_to_start_callback(client, callback_query: CallbackQuery):
         ])
     )
 
+
+# ============================================================
+# BOT STARTUP
+# ============================================================
+
+print("="*80)
+print("🎬 DRM WIZARD BOT - MODERN CAPTION SYSTEM v2.0")
+print("="*80)
+print("✨ 6 Premium Caption Styles Loaded:")
+print("  • 🎆 Neon Cyberpunk")
+print("  • 🪟 Glassmorphism")
+print("  • 💎 Minimal Luxury")
+print("  • ⚡ Bold Modern")
+print("  • 📱 Social Media")
+print("  • 🕹️ Retro Arcade")
+print("="*80)
 print("Bot Started...")
+
 bot.run()
