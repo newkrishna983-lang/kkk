@@ -707,7 +707,7 @@ async def txt_handler(bot: Client, m: Message):
             # ============================================================
             
             if "visionias" in url:
-                async with ClientSession() as session:
+                async with aiohttp.ClientSession() as session:
                     async with session.get(url, headers={'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9', 'Accept-Language': 'en-US,en;q=0.9', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive', 'Pragma': 'no-cache', 'Referer': 'http://www.visionias.in/', 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site', 'Upgrade-Insecure-Requests': '1', 'User-Agent': 'Mozilla/5.0 (Linux; Android 12; RMX2121) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Mobile Safari/537.36', 'sec-ch-ua': '"Chromium";v="107", "Not=A?Brand";v="24"', 'sec-ch-ua-mobile': '?1', 'sec-ch-ua-platform': '"Android"',}) as resp:
                         text = await resp.text()
                         url = re.search(r"(https://.*?playlist.m3u8.*?)\"", text).group(1)
@@ -851,9 +851,6 @@ async def txt_handler(bot: Client, m: Message):
                 # ============================================================
                 # ⭐ GENERATE MODERN CAPTIONS
                 # ============================================================
-                
-                file_size = "Unknown"
-                file_duration = ""
                 
                 if "drive" in url:
                     try:
@@ -1036,7 +1033,7 @@ async def txt_handler(bot: Client, m: Message):
                                 index=count,
                                 credit=CR,
                                 size=await get_file_size(filename),
-                                duration=f"{duration(filename):.1f}s",
+                                duration=f"{helper.duration(filename):.1f}s",
                                 quality=quality,
                                 resolution=res
                             )
@@ -1058,7 +1055,7 @@ async def txt_handler(bot: Client, m: Message):
                 elif 'drmcdni' in url or 'drm/wv' in url or 'drm/common' in url:
                     Show = f"<i><b>📥 Fast Video Downloading</b></i>\n<blockquote><b>{str(count).zfill(3)}) {name1}</b></blockquote>"
                     prog = await bot.send_message(channel_id, Show, disable_web_page_preview=True)
-                    res_file = await helper.decrypt_and_merge_video(mpd, keys_string, path, name, raw_text2)
+                    res_file = await helper.decrypt_and_merge_video(url, keys_string, path, name, raw_text2)
                     filename = res_file
                     await prog.delete(True)
                     
@@ -1069,7 +1066,7 @@ async def txt_handler(bot: Client, m: Message):
                         index=count,
                         credit=CR,
                         size=await get_file_size(filename),
-                        duration=f"{duration(filename):.1f}s",
+                        duration=f"{helper.duration(filename):.1f}s",
                         quality=quality,
                         resolution=res
                     )
@@ -1093,7 +1090,7 @@ async def txt_handler(bot: Client, m: Message):
                         index=count,
                         credit=CR,
                         size=await get_file_size(filename),
-                        duration=f"{duration(filename):.1f}s",
+                        duration=f"{helper.duration(filename):.1f}s",
                         quality=quality,
                         resolution=res
                     )
@@ -1152,22 +1149,10 @@ async def get_file_size(filepath):
     try:
         if os.path.exists(filepath):
             size = os.path.getsize(filepath)
-            return CaptionStyles.human_readable_size(size) if hasattr(CaptionStyles, 'human_readable_size') else f"{size/1024/1024:.1f} MB"
+            return CaptionStyles.human_readable_size(size)
     except:
         pass
     return "Unknown"
-
-
-def human_readable_size(size_bytes):
-    """Convert bytes to human readable format"""
-    if size_bytes == 0:
-        return "0 B"
-    units = ['B', 'KB', 'MB', 'GB', 'TB']
-    i = 0
-    while size_bytes >= 1024 and i < len(units) - 1:
-        size_bytes /= 1024
-        i += 1
-    return f"{size_bytes:.1f} {units[i]}"
 
 
 # ============================================================
